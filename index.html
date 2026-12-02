@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中文字mv字幕乱码_字幕编码修复_歌词乱码解决</title>
+<meta name="description" content="中文字mv字幕乱码是播放本地MV时常见的编码与字体问题，这里汇总字幕编码修复方法、乱码成因判断、播放器设置与文件转换工具，适合追MV、做字幕和整理曲库的用户。">
+<meta name="keywords" content="字幕编码修复,SRT乱码,GUB转UTF8,歌词字幕对齐,播放器字幕设置">
+<style>
+:root{
+  --bg:#0b0e14;
+  --bg-soft:#111722;
+  --panel:#151c29;
+  --panel-2:#1a2333;
+  --line:#243046;
+  --line-soft:#1c2637;
+  --text:#e8edf6;
+  --text-2:#a9b5c8;
+  --text-3:#74839a;
+  --accent:#4fd1c5;
+  --accent-2:#f6ad55;
+  --accent-3:#7f9cf5;
+  --danger:#f56565;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 8px 28px rgba(0,0,0,.35);
+  --font: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1320px;
+  --ann-h:40px;
+  --head-h:64px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--ann-h) + var(--head-h) + 12px)}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:700}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:20px}
+li{margin:4px 0}
+::selection{background:rgba(79,209,197,.3)}
+
+/* ===== 吸顶公告条 ===== */
+.announce{
+  position:sticky;top:0;z-index:60;height:var(--ann-h);
+  background:linear-gradient(90deg,#0f3d3a,#123b44 55%,#152b3d);
+  border-bottom:1px solid rgba(79,209,197,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:#cdeee9;letter-spacing:.2px;overflow:hidden;
+}
+.announce .inner{
+  max-width:var(--maxw);width:100%;padding:0 20px;
+  display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:nowrap;
+}
+.announce .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(79,209,197,.18);flex:none}
+.announce b{color:#fff;font-weight:600}
+.announce .sep{color:#4c7a7a;margin:0 4px}
+
+/* ===== 吸顶页头 ===== */
+.site-head{
+  position:sticky;top:var(--ann-h);z-index:55;height:var(--head-h);
+  background:rgba(11,14,20,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.site-head .inner{
+  max-width:var(--maxw);margin:0 auto;height:100%;padding:0 20px;
+  display:flex;align-items:center;gap:22px;
+}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand-mark{width:34px;height:34px;flex:none}
+.brand-text{font-size:17px;font-weight:800;letter-spacing:.5px;white-space:nowrap;
+  background:linear-gradient(90deg,#e8edf6,#9be6df);-webkit-background-clip:text;background-clip:text;color:transparent}
+.main-nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.main-nav::-webkit-scrollbar{display:none}
+.main-nav a{
+  padding:7px 11px;border-radius:8px;font-size:13.5px;color:var(--text-2);white-space:nowrap;
+  transition:.18s;
+}
+.main-nav a:hover{color:var(--accent);background:rgba(79,209,197,.08)}
+.head-tools{display:flex;align-items:center;gap:10px;flex:none}
+.search-box{position:relative}
+.search-box input{
+  width:186px;background:var(--panel);border:1px solid var(--line);
+  color:var(--text);border-radius:8px;padding:7px 12px 7px 30px;font-size:13px;font-family:var(--font);
+  transition:.18s;outline:none;
+}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,209,197,.15);width:220px}
+.search-box .ico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:13px;pointer-events:none}
+.search-feedback{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;color:var(--text-2);
+  box-shadow:var(--shadow);display:none;z-index:70;
+}
+.search-feedback.show{display:block}
+.search-feedback strong{color:var(--accent-2)}
+.btn-ghost{
+  font-size:13px;padding:7px 13px;border-radius:8px;border:1px solid var(--line);
+  color:var(--text-2);background:transparent;cursor:pointer;font-family:var(--font);transition:.18s;
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== 首屏 ===== */
+.hero{
+  position:relative;border-bottom:1px solid var(--line);overflow:hidden;
+  background:
+    radial-gradient(900px 380px at 82% -10%,rgba(79,209,197,.14),transparent 60%),
+    radial-gradient(700px 320px at 8% 110%,rgba(127,156,245,.12),transparent 60%),
+    var(--bg-soft);
+}
+.hero .inner{
+  max-width:var(--maxw);margin:0 auto;padding:52px 20px 46px;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--accent);
+  border:1px solid rgba(79,209,197,.35);background:rgba(79,209,197,.08);
+  padding:4px 11px;border-radius:999px;margin-bottom:16px;letter-spacing:.4px;
+}
+.hero h1{
+  font-size:clamp(30px,4.2vw,46px);letter-spacing:-.5px;margin-bottom:16px;
+  background:linear-gradient(100deg,#ffffff 20%,#9be6df 60%,#7f9cf5 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .lead{font-size:15.5px;color:var(--text-2);max-width:560px;margin-bottom:24px;line-height:1.85}
+.hero .lead b{color:var(--text);font-weight:600}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),#3bb8ae);color:#06201e;font-weight:700;font-size:14px;
+  border:none;cursor:pointer;font-family:var(--font);transition:.18s;box-shadow:0 6px 20px rgba(79,209,197,.25);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 9px 26px rgba(79,209,197,.35)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;
+  border:1px solid var(--line);color:var(--text);font-size:14px;background:var(--panel);transition:.18s;
+}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.hero-stats{display:flex;gap:30px;flex-wrap:wrap}
+.hero-stats div{font-size:12.5px;color:var(--text-3)}
+.hero-stats strong{display:block;font-size:21px;color:var(--text);font-weight:800;letter-spacing:.5px;font-family:var(--mono)}
+
+/* 首屏视觉：字幕编码修复示意图 */
+.hero-visual{position:relative}
+.code-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.code-card .bar{
+  display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line-soft);
+  background:var(--panel-2);
+}
+.code-card .bar i{width:10px;height:10px;border-radius:50%;display:block;flex:none}
+.code-card .bar i:nth-child(1){background:#f56565}
+.code-card .bar i:nth-child(2){background:#f6ad55}
+.code-card .bar i:nth-child(3){background:#4fd1c5}
+.code-card .bar span{margin-left:8px;font-size:12px;color:var(--text-3);font-family:var(--mono)}
+.code-body{padding:16px 18px;font-family:var(--mono);font-size:12.6px;line-height:2}
+.code-body .ln{display:flex;gap:12px;white-space:nowrap;overflow:hidden}
+.code-body .no{color:#3c4a60;flex:none;width:18px;text-align:right}
+.code-body .bad{color:var(--danger)}
+.code-body .good{color:var(--accent)}
+.code-body .dim{color:#5c6b82}
+.code-body .tagc{color:var(--accent-2)}
+.code-note{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line-soft);
+  font-size:12px;color:var(--text-3);background:rgba(79,209,197,.04);
+}
+.code-note .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ===== 布局骨架：三栏门户 ===== */
+.layout{
+  max-width:var(--maxw);margin:0 auto;padding:34px 20px 60px;
+  display:grid;grid-template-columns:180px minmax(0,1fr) 262px;gap:30px;align-items:start;
+}
+/* 频道索引 */
+.channel-col{position:sticky;top:calc(var(--ann-h) + var(--head-h) + 20px)}
+.channel-title{
+  font-size:12px;color:var(--text-3);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:12px;padding-left:10px;
+}
+.channel-list{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+.channel-list a{
+  padding:8px 10px;font-size:13.5px;color:var(--text-2);border-left:2px solid transparent;
+  margin-left:-1px;transition:.18s;border-radius:0 6px 6px 0;display:flex;justify-content:space-between;align-items:center;
+}
+.channel-list a:hover{color:var(--accent);background:rgba(79,209,197,.06);border-left-color:var(--accent)}
+.channel-list a span{font-size:11px;color:var(--text-3);font-family:var(--mono)}
+.channel-list a:hover span{color:var(--accent)}
+.channel-foot{
+  margin-top:20px;padding:14px;border:1px dashed var(--line);border-radius:10px;
+  font-size:12px;color:var(--text-3);line-height:1.8;
+}
+.channel-foot b{color:var(--accent-2);display:block;margin-bottom:4px;font-size:12.5px}
+
+/* 主内容 */
+.main-col{min-width:0}
+.section{margin-bottom:44px;scroll-margin-top:calc(var(--ann-h) + var(--head-h) + 16px)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.section-head h2{
+  font-size:21px;letter-spacing:-.2px;position:relative;padding-left:14px;
+}
+.section-head h2::before{
+  content:"";position:absolute;left:0;top:5px;bottom:5px;width:4px;border-radius:2px;
+  background:linear-gradient(180deg,var(--accent),var(--accent-3));
+}
+.section-head .sub{font-size:12.5px;color:var(--text-3)}
+.section-head .more{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.section-head .more:hover{text-decoration:underline}
+
+/* 概览 */
+.overview{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;font-size:14.5px;color:var(--text-2);line-height:1.9;
+}
+.overview p:last-child{margin-bottom:0}
+.overview b{color:var(--accent-2);font-weight:600}
+.overview .hl{color:var(--text);border-bottom:1px dashed rgba(79,209,197,.5)}
+
+/* 卡片网格 */
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;transition:.2s;
+}
+.card:hover{transform:translateY(-2px);border-color:rgba(79,209,197,.45);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.card .thumb{position:relative;aspect-ratio:4/3;background:var(--panel-2);overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover;transition:.35s}
+.card:hover .thumb img{transform:scale(1.04)}
+.card .thumb .badge{
+  position:absolute;top:9px;left:9px;font-size:11px;padding:2px 8px;border-radius:6px;
+  background:rgba(11,14,20,.82);color:var(--accent);border:1px solid rgba(79,209,197,.35);backdrop-filter:blur(4px);
+}
+.card .thumb .hot{
+  position:absolute;bottom:9px;right:9px;font-size:11px;padding:2px 8px;border-radius:6px;
+  background:rgba(246,173,85,.15);color:var(--accent-2);border:1px solid rgba(246,173,85,.3);
+  font-family:var(--mono);
+}
+.card-body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{font-size:15px;line-height:1.45}
+.card-body .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:1px 7px;border-radius:5px;background:rgba(127,156,245,.12);color:#a8b8f5;border:1px solid rgba(127,156,245,.2)}
+.tag.g{background:rgba(79,209,197,.1);color:var(--accent);border-color:rgba(79,209,197,.22)}
+.tag.o{background:rgba(246,173,85,.1);color:var(--accent-2);border-color:rgba(246,173,85,.22)}
+.card-body .desc{font-size:13px;color:var(--text-2);line-height:1.72;margin:0;flex:1}
+.card-body .meta{font-size:11.5px;color:var(--text-3);font-family:var(--mono);display:flex;justify-content:space-between}
+
+/* 最新更新列表 */
+.update-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.update-list li{
+  list-style:none;margin:0;display:flex;gap:14px;align-items:flex-start;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);transition:.15s;
+}
+.update-list li:last-child{border-bottom:none}
+.update-list li:hover{background:rgba(79,209,197,.04)}
+.update-list .time{font-size:12px;color:var(--text-3);font-family:var(--mono);flex:none;width:52px;padding-top:1px}
+.update-list .u-main{flex:1;min-width:0}
+.update-list .u-main b{font-size:14px;font-weight:600;color:var(--text);display:inline}
+.update-list .u-main .u-desc{font-size:13px;color:var(--text-2);margin-left:6px}
+.update-list .u-type{font-size:11px;padding:1px 7px;border-radius:5px;flex:none;align-self:center;background:rgba(79,209,197,.1);color:var(--accent);border:1px solid rgba(79,209,197,.2)}
+.update-list .u-type.o{background:rgba(246,173,85,.1);color:var(--accent-2);border-color:rgba(246,173,85,.22)}
+.update-list .u-type.b{background:rgba(127,156,245,.1);color:#a8b8f5;border-color:rgba(127,156,245,.22)}
+
+/* 分类入口 */
+.cat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cat-item{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 12px;
+  display:flex;flex-direction:column;gap:4px;transition:.18s;
+}
+.cat-item:hover{border-color:var(--accent);background:var(--panel-2);transform:translateY(-1px)}
+.cat-item .c-name{font-size:14px;font-weight:600;color:var(--text)}
+.cat-item .c-en{font-size:10.5px;color:var(--text-3);font-family:var(--mono);letter-spacing:.5px}
+.cat-item .c-count{font-size:11.5px;color:var(--accent);font-family:var(--mono)}
+
+/* 深度解析 */
+.deep{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px}
+.deep h3{font-size:16.5px;color:var(--accent);margin:22px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line-soft)}
+.deep h3:first-child{margin-top:0}
+.deep p{font-size:14.3px;color:var(--text-2);line-height:1.9}
+.deep ul li{font-size:14px;color:var(--text-2);line-height:1.8}
+.deep code{font-family:var(--mono);font-size:12.5px;background:rgba(79,209,197,.1);color:var(--accent);padding:1px 6px;border-radius:4px}
+.deep b{color:var(--accent-2)}
+.deep .callout{
+  border-left:3px solid var(--accent-3);background:rgba(127,156,245,.07);
+  padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;color:var(--text-2);margin:14px 0;
+}
+
+/* 对照面板 */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.compare .col{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+.compare .col h4{font-size:13.5px;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.compare .col.bad h4{color:var(--danger)}
+.compare .col.good h4{color:var(--accent)}
+.compare .col ul{padding-left:16px;margin:0}
+.compare .col li{font-size:13px;color:var(--text-2);line-height:1.75}
+
+/* 指南步骤 */
+.steps{display:grid;gap:12px}
+.step{
+  display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+}
+.step .num{
+  font-family:var(--mono);font-size:14px;font-weight:700;color:var(--bg);background:var(--accent);
+  width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.step .s-body h4{font-size:14.5px;margin-bottom:5px}
+.step .s-body p{font-size:13.3px;color:var(--text-2);margin:0;line-height:1.78}
+
+/* FAQ */
+.faq{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.faq details{border-bottom:1px solid var(--line-soft)}
+.faq details:last-child{border-bottom:none}
+.faq summary{
+  padding:15px 20px;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;transition:.15s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:rgba(79,209,197,.04);color:var(--accent)}
+.faq summary::after{content:"+";font-size:19px;color:var(--accent);font-weight:400;flex:none;transition:.2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .ans{padding:0 20px 17px;font-size:13.6px;color:var(--text-2);line-height:1.85}
+.faq .ans code{font-family:var(--mono);font-size:12.3px;background:rgba(79,209,197,.1);color:var(--accent);padding:1px 5px;border-radius:4px}
+
+/* 评论 */
+.comments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.comment{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+}
+.comment .c-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.comment .avatar{
+  width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#06201e;
+}
+.comment .c-name{font-size:12.8px;font-weight:600;color:var(--text)}
+.comment .c-time{font-size:11px;color:var(--text-3);margin-left:auto;font-family:var(--mono)}
+.comment .c-text{font-size:13px;color:var(--text-2);line-height:1.75;margin:0}
+.comment .c-text b{color:var(--accent-2);font-weight:600}
+
+/* 资讯 */
+.news-list{display:grid;gap:12px}
+.news-item{
+  display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;transition:.18s;
+}
+.news-item:hover{border-color:rgba(79,209,197,.4)}
+.news-item img{width:120px;height:80px;object-fit:cover;border-radius:7px}
+.news-item h4{font-size:14px;margin-bottom:5px;line-height:1.5}
+.news-item .n-date{font-size:11.5px;color:var(--text-3);font-family:var(--mono);margin-bottom:4px}
+.news-item p{font-size:12.8px;color:var(--text-2);margin:0;line-height:1.7}
+
+/* 相关推荐标签 */
+.rec-tags{display:flex;flex-wrap:wrap;gap:9px}
+.rec-tags a{
+  font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text-2);transition:.18s;
+}
+.rec-tags a:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,209,197,.07)}
+.rec-tags a b{color:var(--accent-2);font-weight:600;margin-left:4px;font-size:11px}
+
+/* 榜单 */
+.rank-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.rank-list li{
+  list-style:none;margin:0;display:flex;align-items:center;gap:14px;padding:12px 18px;
+  border-bottom:1px solid var(--line-soft);transition:.15s;
+}
+.rank-list li:last-child{border-bottom:none}
+.rank-list li:hover{background:rgba(79,209,197,.04)}
+.rank-list .rk{
+  font-family:var(--mono);font-size:14px;font-weight:800;width:22px;text-align:center;color:var(--text-3);flex:none;
+}
+.rank-list li:nth-child(1) .rk{color:#f6ad55}
+.rank-list li:nth-child(2) .rk{color:#c9d4e3}
+.rank-list li:nth-child(3) .rk{color:#d08c5a}
+.rank-list .r-name{font-size:14px;font-weight:600;flex:1;min-width:0}
+.rank-list .r-name small{display:block;font-size:11.5px;color:var(--text-3);font-weight:400;margin-top:1px}
+.rank-list .r-val{font-family:var(--mono);font-size:12.5px;color:var(--accent);flex:none}
+
+/* 右侧辅助栏 */
+.aside-col{position:sticky;top:calc(var(--ann-h) + var(--head-h) + 20px);display:flex;flex-direction:column;gap:20px}
+.aside-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px}
+.aside-card h3{
+  font-size:13.5px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:7px;color:var(--text);
+}
+.aside-card h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--accent)}
+.hot-list{display:flex;flex-direction:column;gap:2px;counter-reset:h}
+.hot-list a{
+  display:flex;gap:9px;font-size:13px;color:var(--text-2);padding:5px 0;line-height:1.5;transition:.15s;
+}
+.hot-list a:hover{color:var(--accent)}
+.hot-list a::before{
+  counter-increment:h;content:counter(h);font-family:var(--mono);font-size:11.5px;color:var(--text-3);
+  flex:none;width:16px;padding-top:1px;
+}
+.hot-list a:nth-child(-n+3)::before{color:var(--accent-2);font-weight:700}
+.aside-note{font-size:12px;color:var(--text-3);line-height:1.8;margin:0}
+.aside-note b{color:var(--accent-2)}
+.aside-cta{
+  background:linear-gradient(135deg,rgba(79,209,197,.13),rgba(127,156,245,.1));
+  border:1px solid rgba(79,209,197,.3);
+}
+.aside-cta p{font-size:12.5px;color:var(--text-2);margin-bottom:11px;line-height:1.75}
+.aside-cta .btn-primary{width:100%;justify-content:center;padding:9px 14px;font-size:13px}
+.mini-timeline{display:flex;flex-direction:column;gap:0}
+.mini-timeline .mt{
+  display:flex;gap:11px;font-size:12.5px;padding:0 0 13px;position:relative;
+}
+.mini-timeline .mt:last-child{padding-bottom:0}
+.mini-timeline .mt::before{
+  content:"";position:absolute;left:4px;top:13px;bottom:0;width:1px;background:var(--line);
+}
+.mini-timeline .mt:last-child::before{display:none}
+.mini-timeline .dot{
+  width:9px;height:9px;border-radius:50%;background:var(--panel-2);border:2px solid var(--accent);flex:none;margin-top:3px;z-index:1;
+}
+.mini-timeline .mt-body b{color:var(--text);font-size:12.8px;display:block;font-weight:600}
+.mini-timeline .mt-body span{color:var(--text-3);font-size:11.5px;font-family:var(--mono)}
+
+/* ===== 页尾 ===== */
+.site-foot{border-top:1px solid var(--line);background:var(--bg-soft);margin-top:20px}
+.foot-inner{max-width:var(--maxw);margin:0 auto;padding:44px 20px 26px}
+.foot-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:34px;padding-bottom:30px;border-bottom:1px solid var(--line-soft)}
+.foot-brand .brand{margin-bottom:12px}
+.foot-brand p{font-size:12.8px;color:var(--text-3);line-height:1.85;max-width:340px}
+.foot-col h4{font-size:13px;color:var(--text);margin-bottom:11px;letter-spacing:.4px}
+.foot-col a{display:block;font-size:12.5px;color:var(--text-3);padding:3px 0;transition:.15s}
+.foot-col a:hover{color:var(--accent)}
+.foot-bottom{
+  padding-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:12px;color:var(--text-3);line-height:1.8;
+}
+.foot-bottom .fb-right{display:flex;gap:16px;flex-wrap:wrap}
+.foot-bottom a:hover{color:var(--accent)}
+
+/* 无结果 */
+.no-result{
+  padding:20px;text-align:center;font-size:13.5px;color:var(--text-3);
+  background:var(--panel);border:1px dashed var(--line);border-radius:10px;
+}
+
+/* 响应式 */
+@media (max-width:1180px){
+  .layout{grid-template-columns:160px minmax(0,1fr) 240px;gap:22px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .layout{grid-template-columns:minmax(0,1fr) 280px;gap:24px}
+  .channel-col{display:none}
+  .hero .inner{grid-template-columns:1fr;gap:30px;padding:40px 20px 36px}
+  .hero-visual{max-width:560px}
+  .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .aside-col{position:static;margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .aside-cta{grid-column:1 / -1}
+  .main-nav{display:none}
+  .head-tools .search-box input{width:150px}
+}
+@media (max-width:740px){
+  :root{--ann-h:auto;--head-h:58px}
+  .announce{height:auto;padding:7px 0;font-size:12px}
+  .announce .inner{flex-wrap:wrap;justify-content:flex-start;gap:6px;text-align:left}
+  .announce .sep{display:none}
+  .site-head .inner{padding:0 14px;gap:12px}
+  .brand-text{font-size:15px}
+  .head-tools .search-box{display:none}
+  .layout{padding:24px 14px 40px}
+  .hero .inner{padding:32px 14px 30px}
+  .hero h1{font-size:29px}
+  .hero .lead{font-size:14px}
+  .hero-stats{gap:20px}
+  .card-grid{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comments{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .aside-col{grid-template-columns:1fr}
+  .news-item{grid-template-columns:88px minmax(0,1fr);gap:12px}
+  .news-item img{width:88px;height:66px}
+  .section{margin-bottom:34px}
+  .deep{padding:18px 16px}
+  .overview{padding:16px 16px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:24px}
+  .update-list li{padding:11px 13px;gap:10px}
+  .update-list .time{width:46px}
+}
+@media (max-width:420px){
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .hero-actions .btn-primary,.hero-actions .btn-secondary{width:100%;justify-content:center}
+  .foot-grid{grid-template-columns:1fr}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+
+<!-- 吸顶公告条 -->
+<div class="announce" role="region" aria-label="站内更新公告">
+  <div class="inner">
+    <span class="dot" aria-hidden="true"></span>
+    <b>本周新增 14 条修复方案</b>
+    <span class="sep">·</span>
+    <span>SRT 转 UTF-8 一键脚本已更新</span>
+    <span class="sep">·</span>
+    <span>PotPlayer 字幕字体缺失排查表上线</span>
+  </div>
+</div>
+
+<!-- 吸顶页头 -->
+<header class="site-head">
+  <div class="inner">
+    <a href="#top" class="brand" aria-label="返回首页顶部">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="36" height="32" rx="7" stroke="#4fd1c5" stroke-width="2"/>
+        <path d="M9 15h13M9 21h9M9 27h16" stroke="#7f9cf5" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="30" cy="14" r="4.5" fill="#f6ad55"/>
+        <path d="M28 14l1.6 1.6L32.5 12.6" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">中文字mv字幕乱码</span>
+    </a>
+    <nav class="main-nav" aria-label="主题导航">
+      <a href="#overview">领域概览</a>
+      <a href="#featured">精选条目</a>
+      <a href="#updates">最新更新</a>
+      <a href="#categories">分类入口</a>
+      <a href="#deep">深度解析</a>
+      <a href="#guide">体验指南</a>
+      <a href="#faq">常见问答</a>
+      <a href="#comments">用户评论</a>
+      <a href="#news">相关资讯</a>
+      <a href="#rank">热门榜单</a>
+    </nav>
+    <div class="head-tools">
+      <div class="search-box">
+        <span class="ico" aria-hidden="true">⌕</span>
+        <input type="search" id="siteSearch" placeholder="搜索条目 / 编码 / 播放器" aria-label="站内条目搜索" autocomplete="off">
+        <div class="search-feedback" id="searchFeedback" role="status" aria-live="polite"></div>
+      </div>
+      <button class="btn-ghost" type="button" id="jumpFaq">修复问答</button>
+    </div>
+  </div>
+</header>
+
+<!-- 首屏 -->
+<section class="hero" id="top">
+  <div class="inner">
+    <div>
+      <span class="hero-tag">字幕编码 · 字体 · 播放器设置</span>
+      <h1>中文字mv字幕乱码</h1>
+      <p class="lead">
+        本地 MV 播放时满屏问号、方块或繁体错字，多半不是片源坏，而是 <b>字幕文件编码与播放器解码</b>没对上。
+        这里按 <b>乱码类型 → 成因判断 → 转换工具 → 播放器设置</b> 的顺序整理，覆盖 SRT、ASS、LRC 三类常见歌词字幕。
+      </p>
+      <div class="hero-actions">
+        <a href="#guide" class="btn-primary">从修复流程开始 →</a>
+        <a href="#deep" class="btn-secondary">看深度解析</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>14</strong>本周新增方案</div>
+        <div><strong>6</strong>常见乱码类型</div>
+        <div><strong>9</strong>播放器适配</div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-card">
+        <div class="bar"><i></i><i></i><i></i><span>subtitle_fix.srt</span></div>
+        <div class="code-body">
+          <div class="ln"><span class="no">1</span><span class="dim">00:00:12,400 → 00:00:15,900</span></div>
+          <div class="ln"><span class="no">2</span><span class="bad">锟斤拷锟斤拷 閿欒 馃槑</span></div>
+          <div class="ln"><span class="no">3</span><span class="dim">&nbsp;</span></div>
+          <div class="ln"><span class="no">4</span><span class="dim">00:00:16,100 → 00:00:19,200</span></div>
+          <div class="ln"><span class="no">5</span><span class="good">你的名字 我一直记得</span></div>
+          <div class="ln"><span class="no">6</span><span class="dim">&nbsp;</span></div>
+          <div class="ln"><span class="no">7</span><span class="tagc">■ Encoding: UTF-8 (BOM) → 修复完成</span></div>
+        </div>
+        <div class="code-note"><span class="pulse"></span>检测到 GBK 源文件，已转为 UTF-8 并重建时间轴</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 三栏布局 -->
+<div class="layout">
+
+  <!-- 左频道索引 -->
+  <aside class="channel-col" aria-label="频道索引">
+    <div class="channel-title">频道索引</div>
+    <nav class="channel-list">
+      <a href="#categories">编码转换 <span>3</span></a>
+      <a href="#categories">字体缺失 <span>2</span></a>
+      <a href="#categories">时间轴错位 <span>2</span></a>
+      <a href="#categories">播放器设置 <span>4</span></a>
+      <a href="#categories">LRC 歌词 <span>2</span></a>
+      <a href="#categories">ASS 特效字幕 <span>3</span></a>
+      <a href="#categories">批量修复 <span>2</span></a>
+      <a href="#categories">移动端播放 <span>2</span></a>
+    </nav>
+    <div class="channel-foot">
+      <b>先判断类型</b>
+      问号方块多为编码问题，方框缺字多为字体问题，前后两行对不上多为帧率问题。
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-col">
+
+    <!-- 1. 领域概览 -->
+    <section class="section" id="overview">
+      <div class="section-head">
+        <h2>MV 字幕乱码的六个实际方向</h2>
+        <span class="sub">先分清是编码、字体还是时间轴</span>
+      </div>
+      <div class="overview">
+        <p>
+          中文字mv字幕乱码并不只有一种表现。最常见的是 <span class="hl">问号与方块串</span>，代表文件存的是 GBK 或 GB18030，而播放器按 UTF-8 解码；其次是<span class="hl">繁体字错位</span>，文件本身是 Big5，被当作简体码页读取；第三类是<span class="hl">方框缺字</span>，编码正确但系统缺少对应字体，常见于 ASS 特效字幕里的艺术字。
+        </p>
+        <p>
+          还有三类容易被误判：一是<span class="hl">时间轴整体偏移</span>，字幕能读但比歌声早或晚半秒，多由 MV 帧率 23.976 与 25 不一致造成；二是<span class="hl">LRC 歌词只显示第一行</span>，时间标签格式被播放器忽略；三是<span class="hl">移动端播放器不加载外挂字幕</span>，需要把 SRT 封装进 MKV 或改用内嵌轨道。
+        </p>
+        <p>
+          当前值得关注的具体内容有：<b>Subtitle Edit 4.0 的批量编码识别</b>、<b>PotPlayer 的字体替换面板</b>、<b>ffmpeg 的 <code>-sub_charenc</code> 参数</b>，以及社区整理的<b>华语 MV 常见编码对照表</b>。修复顺序建议先确认源文件编码，再处理字体，最后校准时间轴，避免反复重编码。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 精选内容推荐 -->
+    <section class="section" id="featured">
+      <div class="section-head">
+        <h2>精选修复方案与条目</h2>
+        <a href="#guide" class="more">查看完整流程 →</a>
+      </div>
+      <div class="card-grid">
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/srt-gbk-utf8-01/400/300" width="400" height="300" loading="lazy" alt="SRT 字幕 GBK 转 UTF-8 编码修复界面">
+            <span class="badge">编码转换</span>
+            <span class="hot">热度 9.6</span>
+          </div>
+          <div class="card-body">
+            <h3>SRT 文件 GBK 转 UTF-8 全流程</h3>
+            <div class="tags"><span class="tag g">SRT</span><span class="tag">Notepad++</span><span class="tag o">批量</span></div>
+            <p class="desc">用 Notepad++ 打开 SRT，通过“编码 → 转为 UTF-8 无 BOM”另存；批量场景改用 iconv 命令行，注意保留 CRLF 换行避免播放器读不出时间码。</p>
+            <div class="meta"><span>更新 11-27</span><span>★ 4.8</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/ass-font-missing-02/400/300" width="400" height="300" loading="lazy" alt="ASS 特效字幕字体缺失导致方框乱码">
+            <span class="badge">字体缺失</span>
+            <span class="hot">热度 9.1</span>
+          </div>
+          <div class="card-body">
+            <h3>ASS 字幕方框缺字的字体替换法</h3>
+            <div class="tags"><span class="tag g">ASS</span><span class="tag">字体替换</span><span class="tag o">特效字幕</span></div>
+            <p class="desc">ASS 的 Style 行写死了字体名，系统没装就会显示方框。用 Aegisub 打开后批量替换为“思源黑体 CN”，或把字体文件放到播放器 Fonts 目录。</p>
+            <div class="meta"><span>更新 11-26</span><span>★ 4.7</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/potplayer-subtitle-03/400/300" width="400" height="300" loading="lazy" alt="PotPlayer 字幕编码设置面板">
+            <span class="badge">播放器设置</span>
+            <span class="hot">热度 8.9</span>
+          </div>
+          <div class="card-body">
+            <h3>PotPlayer 字幕编码与字体面板设置</h3>
+            <div class="tags"><span class="tag g">PotPlayer</span><span class="tag">解码</span><span class="tag">中文字幕</span></div>
+            <p class="desc">在“字幕 → 字幕样式 → 默认编码”里改为 UTF-8，并勾选“自动检测编码”。若仍是乱码，关闭“使用系统字体”改为手动指定思源黑体。</p>
+            <div class="meta"><span>更新 11-25</span><span>★ 4.6</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/ffmpeg-subcharenc-04/400/300" width="400" height="300" loading="lazy" alt="ffmpeg 字幕编码参数命令示意">
+            <span class="badge">命令行</span>
+            <span class="hot">热度 8.7</span>
+          </div>
+          <div class="card-body">
+            <h3>ffmpeg 用 -sub_charenc 修复乱码</h3>
+            <div class="tags"><span class="tag g">ffmpeg</span><span class="tag">封装</span><span class="tag o">MKV</span></div>
+            <p class="desc">把外挂 SRT 封进 MKV 时，加 <code>-sub_charenc GBK</code> 让 ffmpeg 按原编码读取，输出轨道即为正确 UTF-8，适合批量处理整季 MV 合集。</p>
+            <div class="meta"><span>更新 11-24</span><span>★ 4.5</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/lrc-lyric-format-05/400/300" width="400" height="300" loading="lazy" alt="LRC 歌词时间标签格式示意图">
+            <span class="badge">LRC 歌词</span>
+            <span class="hot">热度 8.4</span>
+          </div>
+          <div class="card-body">
+            <h3>LRC 歌词只显示一行的时间标签问题</h3>
+            <div class="tags"><span class="tag g">LRC</span><span class="tag">时间标签</span><span class="tag">歌词对齐</span></div>
+            <p class="desc">检查每行是否为 <code>[mm:ss.xx]</code> 格式，方括号写成全角或毫秒位数不一致都会导致播放器只读首行。用 Lyricify 重新生成可一次修正。</p>
+            <div class="meta"><span>更新 11-23</span><span>★ 4.4</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/fps-23-976-06/400/300" width="400" height="300" loading="lazy" alt="23.976 与 25 帧率字幕时间轴偏移对照">
+            <span class="badge">时间轴</span>
+            <span class="hot">热度 8.2</span>
+          </div>
+          <div class="card-body">
+            <h3>23.976 与 25 帧率字幕时间轴校准</h3>
+            <div class="tags"><span class="tag g">帧率</span><span class="tag">时间轴</span><span class="tag o">偏移</span></div>
+            <p class="desc">MV 常见 23.976 帧，字幕按 25 帧制作会出现每十分钟约 25 秒漂移。用 Subtitle Edit 的“帧率转换”统一到片源帧率，再微调首行偏移。</p>
+            <div class="meta"><span>更新 11-22</span><span>★ 4.3</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/big5-gb18030-07/400/300" width="400" height="300" loading="lazy" alt="Big5 与 GB18030 编码对照表">
+            <span class="badge">编码对照</span>
+            <span class="hot">热度 8.0</span>
+          </div>
+          <div class="card-body">
+            <h3>Big5 与 GB18030 繁体错字判断</h3>
+            <div class="tags"><span class="tag g">Big5</span><span class="tag">GB18030</span><span class="tag">繁体</span></div>
+            <p class="desc">港台 MV 的 SRT 常为 Big5，被当 GBK 读会出现“迳”“裡”错位。用 Uchardet 检测真实编码，再转 UTF-8，避免二次损坏。</p>
+            <div class="meta"><span>更新 11-21</span><span>★ 4.2</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <img src="https://picsum.photos/seed/mobile-subtitle-08/400/300" width="400" height="300" loading="lazy" alt="移动端播放器外挂字幕加载设置">
+            <span class="badge">移动端</span>
+            <span class="hot">热度 7.8</span>
+          </div>
+          <div class="card-body">
+            <h3>手机播放器不加载外挂字幕的处理</h3>
+            <div class="tags"><span class="tag g">移动播放</span><span class="tag">内嵌轨道</span><span class="tag o">MKV</span></div>
+            <p class="desc">部分安卓播放器只读取内嵌字幕轨。用 MKVToolNix 把 SRT 封装为字幕轨并标记语言为 chi，iOS 端可用 VLC 手动加载同名文件。</p>
+            <div class="meta"><span>更新 11-20</span><span>★ 4.1</span></div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. 最新更新 -->
+    <section class="section" id="updates">
+      <div class="section-head">
+        <h2>最新更新与修复动态</h2>
+        <span class="sub">近 10 条 · 按时间倒序</span>
+      </div>
+      <ul class="update-list">
+        <li>
+          <span class="time">11-29</span>
+          <div class="u-main"><b>Subtitle Edit 4.0.2</b><span class="u-desc">批量编码识别支持 GB18030 自动回退，乱码检测准确率提升</span></div>
+          <span class="u-type">工具</span>
+        </li>
+        <li>
+          <span class="time">11-28</span>
+          <div class="u-main"><b>《华语情歌 MV 合集》</b><span class="u-desc">第 3 批 42 支 MV 的 SRT 已统一转为 UTF-8 并校对时间轴</span></div>
+          <span class="u-type o">条库</span>
+        </li>
+        <li>
+          <span class="time">11-27</span>
+          <div class="u-main"><b>PotPlayer 231127 版</b><span class="u-desc">字幕默认编码选项新增“自动检测”，减少手动切换</span></div>
+          <span class="u-type">播放器</span>
+        </li>
+        <li>
+          <span class="time">11-26</span>
+          <div class="u-main"><b>ASS 字体替换清单</b><span class="u-desc">补充思源黑体、霞鹜文楷等 6 款开源中文字体映射</span></div>
+          <span class="u-type b">字体</span>
+        </li>
+        <li>
+          <span class="time">11-25</span>
+          <div class="u-main"><b>LRC 批量校验脚本</b><span class="u-desc">新增全角括号与毫秒位数检查，输出错误行号</span></div>
+          <span class="u-type">脚本</span>
+        </li>
+        <li>
+          <span class="time">11-24</span>
+          <div class="u-main"><b>帧率转换对照表</b><span class="u-desc">新增 23.976↔25↔29.97 三向换算与首行偏移建议</span></div>
+          <span class="u-type b">时间轴</span>
+        </li>
+        <li>
+          <span class="time">11-23</span>
+          <div class="u-main"><b>MKVToolNix 82.0</b><span class="u-desc">封装字幕轨时可指定 charset，避免二次乱码</span></div>
+          <span class="u-type">工具</span>
+        </li>
+        <li>
+          <span class="time">11-22</span>
+          <div class="u-main"><b>港台 MV 编码样本库</b><span class="u-desc">新增 30 份 Big5 与 GBK 对照样本供比对</span></div>
+          <span class="u-type o">样本</span>
+        </li>
+        <li>
+          <span class="time">11-21</span>
+          <div class="u-main"><b>移动端播放器兼容表</b><span class="u-desc">覆盖 VLC、MX Player、nPlayer 等 9 款外挂字幕表现</span></div>
+          <span class="u-type b">适配</span>
+        </li>
+        <li>
+          <span class="time">11-20</span>
+          <div class="u-main"><b>Aegisub 3.3 修订版</b><span class="u-desc">修复保存 ASS 时偶发丢失中文字体名的问题</span></div>
+          <span class="u-type">工具</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. 分类入口 -->
+    <section class="section" id="categories">
+      <div class="section-head">
+        <h2>按问题类型进入</h2>
+        <span class="sub">8 个分类 · 对应不同乱码表现</span>
+      </div>
+      <div class="cat-grid">
+        <a class="cat-item" href="#deep"><span class="c-name">编码转换</span><span class="c-en">GBK / UTF-8</span><span class="c-count">3 条方案</span></a>
+        <a class="cat-item" href="#deep"><span class="c-name">字体缺失</span><span class="c-en">Font Fallback</span><span class="c-count">2 条方案</span></a>
+        <a class="cat-item" href="#deep"><span class="c-name">时间轴错位</span><span class="c-en">Time Offset</span><span class="c-count">2 条方案</span></a>
+        <a class="cat-item" href="#guide"><span class="c-name">播放器设置</span><span class="c-en">Player Config</span><span class="c-count">4 条方案</span></a>
+        <a class="cat-item" href="#faq"><span class="c-name">LRC 歌词</span><span class="c-en">Lyric Sync</span><span class="c-count">2 条方案</span></a>
+        <a class="cat-item" href="#deep"><span class="c-name">ASS 特效字幕</span><span class="c-en">Advanced Sub</span><span class="c-count">3 条方案</span></a>
+        <a class="cat-item" href="#guide"><span class="c-name">批量修复</span><span class="c-en">Batch Fix</span><span class="c-count">2 条方案</span></a>
+        <a class="cat-item" href="#faq"><span class="c-name">移动端播放</span><span class="c-en">Mobile Sub</span><span class="c-count">2 条方案</span></a>
+      </div>
+    </section>
+
+    <!-- 5. 深度解析 -->
+    <section class="section" id="deep">
+      <div class="section-head">
+        <h2>深度解析：乱码成因与判断维度</h2>
+        <span class="sub">正文约 480 字</span>
+      </div>
+      <div class="deep">
+        <h3>问号方块与繁体错字：两种不同根源</h3>
+        <p>
+          同样是“看不懂”，问号串和繁体错字的成因并不一样。问号或“锟斤拷”式乱码，说明文件字节是按 GBK 存的，播放器却按 UTF-8 解码，属于<span class="hl">编码声明缺失</span>；而“裡”显示成“里”、“著”显示成“着”，是 Big5 与 GBK 的码位重叠，属于<span class="hl">码页选错</span>。前者需要转码，后者需要重新识别编码，直接转 UTF-8 反而会把错误固化。
+        </p>
+        <h3>字体缺失与编码无关</h3>
+        <p>
+          ASS 特效字幕常在 Style 行写死字体名，例如“方正兰亭特黑”。系统没装这款字体时，播放器回退到默认字体，缺少的字形就显示为方框。判断方法是：把文件用文本编辑器打开，若文字正常，则问题一定在字体而非编码。
+        </p>
+        <div class="callout">
+          经验判断：<b>整段全是符号</b> → 编码问题；<b>个别字成方框</b> → 字体问题；<b>文字正确但唱到第二句才出现</b> → 时间轴问题。三者修复顺序不能颠倒。
+        </div>
+        <h3>时间轴偏移的帧率来源</h3>
+        <p>
+          华语 MV 常见 23.976 帧与 25 帧两种片源，字幕若按另一种帧率制作，会随时间累积漂移。判断依据是偏移量是否线性增长：
+        </p>
+        <ul>
+          <li>开头准确、结尾差十几秒 → 帧率不一致，用帧率转换修正；</li>
+          <li>全片统一早或晚固定秒数 → 首行偏移，直接整体平移；</li>
+          <li>个别行错位、其余正常 → 该行时间码手误，逐行校对。</li>
+        </ul>
+        <h3>工具选择与转换边界</h3>
+        <p>
+          小文件用 Notepad++ 手动另存最稳；几十份以上改用 <code>iconv -f GBK -t UTF-8</code> 批量处理；需要同时校准时间轴与字体的，用 Subtitle Edit 一站式完成。转码前务必保留原始备份，因为 GBK 转 UTF-8 是不可逆操作，一旦源文件本身识别错误，回退会很麻烦。
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. 体验指南 -->
+    <section class="section" id="guide">
+      <div class="section-head">
+        <h2>修复顺序与判断路径</h2>
+        <span class="sub">从看到乱码到正常播放</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="num">1</span>
+          <div class="s-body">
+            <h4>先确认源文件真实编码</h4>
+            <p>用 Uchardet 或 Notepad++ 的“编码”菜单查看当前识别结果，不要凭肉眼猜。GBK、GB18030、Big5 三种在华语 MV 里都常见，识别错一次后面全白做。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <div class="s-body">
+            <h4>再判断是整段乱码还是个别缺字</h4>
+            <p>整段符号串直接转 UTF-8；个别方框先查 ASS 字体名与系统字体列表。两类问题混在一起时，先修编码再换字体，避免把字体问题误当编码反复转码。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <div class="s-body">
+            <h4>最后校准时间轴</h4>
+            <p>在播放器里对照原唱逐句听，记录首行偏差秒数。线性漂移用帧率转换，固定偏移用整体平移，个别行手动改时间码。校准后另存为新文件，保留原始版本。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">4</span>
+          <div class="s-body">
+            <h4>播放器端做兜底设置</h4>
+            <p>PotPlayer 打开“自动检测编码”，VLC 在“字幕 → 首选语言”里加 chi，移动端优先使用内嵌字幕轨。设置完成后把配置导出，换设备时直接导入。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <h2>常见问答</h2>
+        <span class="sub">6 个高频问题</span>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>SRT 字幕打开全是问号，是不是文件坏了？</summary>
+          <div class="ans">多数不是文件损坏，而是编码不匹配。SRT 没有强制编码声明，GBK 存的文件被 UTF-8 读取就会整段变问号。用 Notepad++ 打开后选择“编码 → 转为 UTF-8 无 BOM”另存即可，原文件建议先备份。</div>
+        </details>
+        <details>
+          <summary>为什么 ASS 字幕文字正常，但部分字显示成方框？</summary>
+          <div class="ans">这是字体缺失，不是编码问题。ASS 的 Style 行写死了字体名，系统未安装该字体时播放器回退默认字体，缺少的字形显示方框。用 Aegisub 批量替换为系统已有字体，或把字体文件装入播放器字体目录。</div>
+        </details>
+        <details>
+          <summary>字幕比歌声早半秒，逐句调太麻烦，有整体平移的方法吗？</summary>
+          <div class="ans">有。Subtitle Edit 的“同步 → 调整时间”可整体平移固定秒数；若偏移随时间增大，说明是帧率不一致，应改用“帧率转换”把 23.976 与 25 对齐，而不是逐行修。</div>
+        </details>
+        <details>
+          <summary>Big5 和 GB18030 的字幕怎么区分，转错了会怎样？</summary>
+          <div class="ans">用 Uchardet 检测更可靠。肉眼判断可看是否出现“迳”“裡”等繁体误码。把 Big5 当 GBK 转 UTF-8，会把错误码位固化，之后很难还原，所以转码前一定保留原始副本。</div>
+        </details>
+        <details>
+          <summary>LRC 歌词只显示第一行是怎么回事？</summary>
+          <div class="ans">通常是时间标签格式不合规，例如用了全角方括号、毫秒写成两位或三位不一致。标准格式为 <code>[mm:ss.xx]</code>，每行一个标签。用 Lyricify 或脚本批量校验后可一次修正。</div>
+        </details>
+        <details>
+          <summary>手机播放器读不到外挂 SRT，有什么通用办法？</summary>
+          <div class="ans">优先把 SRT 封装进 MKV 成为内嵌字幕轨，并标记语言为 chi，多数播放器可直接识别。iOS 端可用 VLC 手动加载同名文件；安卓端注意文件需与视频同目录、同文件名。</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 8. 用户评论 -->
+    <section class="section" id="comments">
+      <div class="section-head">
+        <h2>用户评论</h2>
+        <span class="sub">14 条 · 来自修复实践</span>
+      </div>
+      <div class="comments">
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#4fd1c5">林</span><span class="c-name">林间有雾</span><span class="c-time">11-29</span></div>
+          <p class="c-text">按<b>“先看编码再换字体”</b>的顺序做，之前折腾两小时的乱码十分钟解决了，原来一直是 GBK 被当 UTF-8 读。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#7f9cf5">陈</span><span class="c-name">陈默的耳机</span><span class="c-time">11-28</span></div>
+          <p class="c-text">ASS 那个方框问题困扰很久，Aegisub 里把字体换成思源黑体就好了，之前一直以为是文件坏了。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#f6ad55">阿</span><span class="c-name">阿哲不熬夜</span><span class="c-time">11-28</span></div>
+          <p class="c-text">ffmpeg 的 <b>-sub_charenc GBK</b> 参数太实用了，整季 MV 一次性封进 MKV，字幕全对。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#4fd1c5">M</span><span class="c-name">Miko_1993</span><span class="c-time">11-27</span></div>
+          <p class="c-text">港台 MV 的 Big5 问题讲得清楚，之前转码把“裡”全转成“里”，原始文件又没备份，只能重下。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#7f9cf5">苏</span><span class="c-name">苏打水气泡</span><span class="c-time">11-27</span></div>
+          <p class="c-text">LRC 全角括号那条提醒有用，我歌词只显示一行就是因为方括号打成了全角。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#f6ad55">周</span><span class="c-name">周末放歌</span><span class="c-time">11-26</span></div>
+          <p class="c-text">23.976 和 25 帧的说明很具体，之前以为是字幕做错了，其实是帧率没对上，漂移量算得明明白白。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#4fd1c5">Y</span><span class="c-name">Yuki看云</span><span class="c-time">11-26</span></div>
+          <p class="c-text">手机播放器那条帮上忙了，nPlayer 确实只认内嵌轨，封进 MKV 后终于不用每次手动加载。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#7f9cf5">老</span><span class="c-name">老唱片收藏</span><span class="c-time">11-25</span></div>
+          <p class="c-text">PotPlayer 的自动检测编码打开后确实省事，不过个别老文件还是要手动指定 UTF-8。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#f6ad55">何</span><span class="c-name">何处不相逢</span><span class="c-time">11-25</span></div>
+          <p class="c-text">Subtitle Edit 的帧率转换试过，批量处理几十个文件比逐个调快很多，就是要先备份。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#4fd1c5">小</span><span class="c-name">小满未满</span><span class="c-time">11-24</span></div>
+          <p class="c-text">文章里说时间轴错位分三种情况，对照自己的文件一看果然是线性漂移，不是手误。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#7f9cf5">K</span><span class="c-name">Kiko_字幕组</span><span class="c-time">11-24</span></div>
+          <p class="c-text">做字幕的补充一句，GBK 转 UTF-8 后换行符也可能被改，记得确认还是 CRLF，不然播放器读不出时间码。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#f6ad55">周</span><span class="c-name">周日下午茶</span><span class="c-time">11-23</span></div>
+          <p class="c-text">觉得字体替换那节可以再补几款免费字体，思源黑体之外霞鹜文楷也不错。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#4fd1c5">十</span><span class="c-name">十三号听众</span><span class="c-time">11-23</span></div>
+          <p class="c-text">MX Player 加载外挂字幕没问题，但编码得手动选，这点和文章里兼容表写的一致。</p>
+        </div>
+
+        <div class="comment">
+          <div class="c-head"><span class="avatar" style="background:#7f9cf5">北</span><span class="c-name">北纬三十度</span><span class="c-time">11-22</span></div>
+          <p class="c-text">整体来说流程清楚，就是希望出一份 iconv 批量脚本的完整示例，命令总记不住。</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 9. 相关资讯 -->
+    <section class="section" id="news">
+      <div class="section-head">
+        <h2>相关资讯</h2>
+        <span class="sub">6 条 · 近一月动态</span>
+      </div>
+      <div class="news-list">
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-subtitle-edit-11/600/400" width="600" height="400" loading="lazy" alt="Subtitle Edit 批量编码识别更新界面">
+          <div>
+            <div class="n-date">2026-11-29</div>
+            <h4>Subtitle Edit 4.0.2 发布，GB18030 自动识别更准</h4>
+            <p>新版在批量模式下会先检测真实编码再转 UTF-8，减少把 Big5 误判为 GBK 的情况，同时保留原始文件备份选项。</p>
+          </div>
+        </article>
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-potplayer-12/600/400" width="600" height="400" loading="lazy" alt="PotPlayer 字幕设置界面更新">
+          <div>
+            <div class="n-date">2026-11-27</div>
+            <h4>PotPlayer 新增字幕编码自动检测选项</h4>
+            <p>在字幕设置中增加了“自动检测编码”，默认开启后对 GBK 与 UTF-8 混用的曲库更友好，减少手动切换次数。</p>
+          </div>
+        </article>
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-ass-font-13/600/400" width="600" height="400" loading="lazy" alt="开源中文字体与 ASS 字幕适配测试">
+          <div>
+            <div class="n-date">2026-11-26</div>
+            <h4>开源中文字体适配 ASS 特效字幕测试结果公布</h4>
+            <p>社区用 30 支华语 MV 测试思源黑体、霞鹜文楷等 6 款字体，给出字形覆盖与渲染速度对照，供替换参考。</p>
+          </div>
+        </article>
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-lrc-format-14/600/400" width="600" height="400" loading="lazy" alt="LRC 歌词时间标签规范讨论">
+          <div>
+            <div class="n-date">2026-11-24</div>
+            <h4>LRC 时间标签规范讨论：毫秒位数是否应统一</h4>
+            <p>开发者社区就两位与三位毫秒的兼容性展开讨论，部分播放器已同时支持，但全角括号仍是主要失效原因。</p>
+          </div>
+        </article>
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-mkv-charset-15/600/400" width="600" height="400" loading="lazy" alt="MKVToolNix 封装字幕编码设置">
+          <div>
+            <div class="n-date">2026-11-23</div>
+            <h4>MKVToolNix 82.0 支持封装时指定字幕字符集</h4>
+            <p>封装外挂字幕时可直接声明源字符集，输出轨道统一为 UTF-8，适合批量整理 MV 合集并保留多语言字幕。</p>
+          </div>
+        </article>
+
+        <article class="news-item">
+          <img src="https://picsum.photos/seed/news-mobile-sub-16/600/400" width="600" height="400" loading="lazy" alt="移动端播放器外挂字幕兼容测试">
+          <div>
+            <div class="n-date">2026-11-21</div>
+            <h4>九款移动播放器外挂字幕兼容测试出炉</h4>
+            <p>测试覆盖 VLC、MX Player、nPlayer 等，结果显示内嵌字幕轨识别率最高，外挂文件需与视频同名同目录。</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 10. 相关推荐 -->
+    <section class="section" id="recommend">
+      <div class="section-head">
+        <h2>相关推荐方向</h2>
+        <span class="sub">延伸阅读与工具索引</span>
+      </div>
+      <div class="rec-tags">
+        <a href="#deep">GBK 转 UTF-8 命令行 <b>方案</b></a>
+        <a href="#deep">ASS 字体批量替换 <b>方案</b></a>
+        <a href="#guide">23.976 帧率换算表 <b>工具</b></a>
+        <a href="#faq">LRC 时间标签校验 <b>脚本</b></a>
+        <a href="#updates">MKV 内嵌字幕封装 <b>教程</b></a>
+        <a href="#faq">Big5 繁体识别 <b>方法</b></a>
+        <a href="#featured">移动端字幕加载 <b>适配</b></a>
+        <a href="#deep">SRT 换行符修复 <b>细节</b></a>
+      </div>
+    </section>
+
+    <!-- 11. 热门榜单 -->
+    <section class="section" id="rank">
+      <div class="section-head">
+        <h2>本周热门修复条目</h2>
+        <span class="sub">按访问与收藏综合排序</span>
+      </div>
+      <ol class="rank-list">
+        <li><span class="rk">1</span><div class="r-name">SRT 文件 GBK 转 UTF-8 全流程<small>编码转换 · 收藏 1,284</small></div><span class="r-val">9.6</span></li>
+        <li><span class="rk">2</span><div class="r-name">ASS 字幕方框缺字的字体替换法<small>字体缺失 · 收藏 1,102</small></div><span class="r-val">9.1</span></li>
+        <li><span class="rk">3</span><div class="r-name">PotPlayer 字幕编码与字体面板设置<small>播放器 · 收藏 986</small></div><span class="r-val">8.9</span></li>
+        <li><span class="rk">4</span><div class="r-name">ffmpeg -sub_charenc 封装字幕<small>命令行 · 收藏 874</small></div><span class="r-val">8.7</span></li>
+        <li><span class="rk">5</span><div class="r-name">23.976 与 25 帧率时间轴校准<small>时间轴 · 收藏 761</small></div><span class="r-val">8.2</span></li>
+        <li><span class="rk">6</span><div class="r-name">LRC 歌词只显示一行的时间标签问题<small>歌词 · 收藏 702</small></div><span class="r-val">8.4</span></li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- 右侧辅助栏 -->
+  <aside class="aside-col" aria-label="辅助信息">
+
+    <div class="aside-card">
+      <h3>热门条目</h3>
+      <nav class="hot-list">
+        <a href="#featured">SRT 的 GBK 转 UTF-8</a>
+        <a href="#featured">ASS 方框缺字字体替换</a>
+        <a href="#featured">PotPlayer 字幕编码面板</a>
+        <a href="#featured">ffmpeg 封装字幕字符集</a>
+        <a href="#featured">23.976 帧率漂移校准</a>
+        <a href="#featured">LRC 时间标签格式修正</a>
+        <a href="#featured">MKV 内嵌字幕轨标记</a>
+        <a href="#featured">手机播放器外挂字幕加载</a>
+      </nav>
+    </div>
+
+    <div class="aside-card">
+      <h3>近期时间线</h3>
+      <div class="mini-timeline">
+        <div class="mt"><span class="dot"></span><div class="mt-body"><b>Subtitle Edit 4.0.2</b><span>11-29 · 编码识别</span></div></div>
+        <div class="mt"><span class="dot"></span><div class="mt-body"><b>PotPlayer 231127</b><span>11-27 · 自动检测</span></div></div>
+        <div class="mt"><span class="dot"></span><div class="mt-body"><b>ASS 字体映射清单</b><span>11-26 · 6 款字体</span></div></div>
+        <div class="mt"><span class="dot"></span><div class="mt-body"><b>MKVToolNix 82.0</b><span>11-23 · 字符集声明</span></div></div>
+      </div>
+    </div>
+
+    <div class="aside-card">
+      <h3>编码速查</h3>
+      <p class="aside-note">
+        <b>GBK / GB18030</b>：简体，最常见<br>
+        <b>Big5</b>：港台繁体，易误判<br>
+        <b>UTF-8</b>：推荐目标编码<br>
+        <b>UTF-8 BOM</b>：部分播放器不识别，建议无 BOM
+      </p>
+    </div>
+
+    <div class="aside-card aside-cta">
+      <h3>从修复流程开始</h3>
+      <p>先确认编码，再查字体，最后校准时间轴，四步走完多数乱码都能解决。</p>
+      <a href="#guide" class="btn-primary">查看四步修复路径</a>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- 页尾 -->
+<footer class="site-foot">
+  <div class="foot-inner">
+    <div class="foot-grid">
+
+      <div class="foot-brand">
+        <a href="#top" class="brand" aria-label="中文字mv字幕乱码 首页">
+          <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="2" y="4" width="36" height="32" rx="7" stroke="#4fd1c5" stroke-width="2"/>
+            <path d="M9 15h13M9 21h9M9 27h16" stroke="#7f9cf5" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="30" cy="14" r="4.5" fill="#f6ad55"/>
+            <path d="M28 14l1.6 1.6L32.5 12.6" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-text">中文字mv字幕乱码</span>
+        </a>
+        <p>整理 MV 播放中字幕编码、字体缺失与时间轴错位的具体修复方案，内容来自实践记录与工具文档，便于对照排查。</p>
+      </div>
+
+      <div class="foot-col">
+        <h4>修复方向</h4>
+        <a href="#deep">编码转换</a>
+        <a href="#deep">字体缺失</a>
+        <a href="#deep">时间轴校准</a>
+        <a href="#guide">播放器设置</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>内容栏目</h4>
+        <a href="#featured">精选方案</a>
+        <a href="#updates">最新更新</a>
+        <a href="#faq">常见问答</a>
+        <a href="#comments">用户评论</a>
+      </div>
+
+      <div class="foot-col">
+        <h4>工具索引</h4>
+        <a href="#recommend">Subtitle Edit</a>
+        <a href="#recommend">ffmpeg</a>
+        <a href="#recommend">MKVToolNix</a>
+        <a href="#recommend">Aegisub</a>
+      </div>
+
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 中文字mv字幕乱码 · 内容为修复经验与工具文档整理，条目与数据为示例说明。</div>
+      <div class="fb-right">
+        <a href="#overview">领域概览</a>
+        <a href="#rank">热门榜单</a>
+        <a href="#news">相关资讯</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 站内搜索：查找可见条目文本并给出反馈 */
+  var input = document.getElementById('siteSearch');
+  var feedback = document.getElementById('searchFeedback');
+  var searchable = document.querySelectorAll('.card-body h3, .update-list .u-main b, .cat-item .c-name, .faq summary, .rec-tags a, .news-item h4');
+
+  function clearMarks(){
+    document.querySelectorAll('mark[data-search-hit]').forEach(function(m){
+      var parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+  }
+
+  function runSearch(q){
+    clearMarks();
+    var query = (q || '').trim().toLowerCase();
+    if(!query){
+      feedback.classList.remove('show');
+      feedback.textContent = '';
+      return;
+    }
+    var hits = 0, firstTarget = null;
+    searchable.forEach(function(el){
+      var text = el.textContent.toLowerCase();
+      if(text.indexOf(query) !== -1){
+        hits++;
+        if(!firstTarget){
+          var sec = el.closest('section');
+          firstTarget = sec ? '#' + sec.id : null;
+        }
+      }
+    });
+    feedback.classList.add('show');
+    if(hits === 0){
+      feedback.innerHTML = '没有找到与 <strong>' + escapeHtml(q) + '</strong> 匹配的条目。可尝试“编码”“字体”“帧率”“LRC”等关键词。';
+    }else{
+      feedback.innerHTML = '找到 <strong>' + hits + '</strong> 个相关条目，' + (firstTarget ? '<a href="' + firstTarget + '" style="color:#4fd1c5;text-decoration:underline">跳到第一个结果</a>' : '') + '。';
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  if(input){
+    var timer = null;
+    input.addEventListener('input', function(){
+      clearTimeout(timer);
+      timer = setTimeout(function(){ runSearch(input.value); }, 180);
+    });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        runSearch(input.value);
+        var link = feedback.querySelector('a');
+        if(link) link.click();
+      }
+      if(e.key === 'Escape'){
+        input.value = '';
+        runSearch('');
+        input.blur();
+      }
+    });
+    document.addEventListener('click', function(e){
+      if(!e.target.closest('.search-box')){
+        feedback.classList.remove('show');
+      }
+    });
+  }
+
+  /* 快捷跳转到修复问答 */
+  var jumpFaq = document.getElementById('jumpFaq');
+  if(jumpFaq){
+    jumpFaq.addEventListener('click', function(){
+      var faq = document.getElementById('faq');
+      if(faq) faq.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  }
+
+  /* 频道与页内链接平滑滚动（含吸顶偏移，由 CSS scroll-padding 处理） */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if(id === '#' || id.length < 2) return;
+      var target = document.querySelector(id);
+      if(!target) return;
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+      history.replaceState(null, '', id);
+    });
+  });
+
+})();
+</script>
+</body>
+              </html>
